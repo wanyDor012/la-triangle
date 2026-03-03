@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: latriangle
+      POSTGRES_PASSWORD: latriangle_pwd
+      POSTGRES_DB: la_triangle
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U latriangle -d la_triangle"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://latriangle:latriangle_pwd@db:5432/la_triangle"
+      NEXTAUTH_SECRET: "dev-secret-change-in-production"
+      NEXTAUTH_URL: "http://localhost:3000"
+      FLUTTERWAVE_PUBLIC_KEY: "${FLUTTERWAVE_PUBLIC_KEY:-FLWPUBK-test}"
+      FLUTTERWAVE_SECRET_KEY: "${FLUTTERWAVE_SECRET_KEY:-FLWSECK-test}"
+      FLUTTERWAVE_ENCRYPTION_KEY: "${FLUTTERWAVE_ENCRYPTION_KEY:-test}"
+      NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY: "${NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY:-FLWPUBK-test}"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./prisma:/app/prisma
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
