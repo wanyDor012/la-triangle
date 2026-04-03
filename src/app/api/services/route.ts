@@ -12,9 +12,9 @@ const FALLBACK_SERVICES = [
       "Un espace de jeux sécurisé et amusant pour les enfants de tous âges.",
     descriptionEn:
       "A safe and fun play area for children of all ages.",
-    pricePerHour: 10,
+    pricePerHour: 2,
     category: "leisure",
-    image: "/images/services/playground.jpg",
+    image: "/images/enfants/enfants-1.jpeg",
     isActive: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -27,24 +27,9 @@ const FALLBACK_SERVICES = [
       "Des décors uniques pour vos séances photo en plein air.",
     descriptionEn:
       "Unique backdrops for your outdoor photo sessions.",
-    pricePerHour: 15,
+    pricePerHour: 25,
     category: "leisure",
-    image: "/images/services/photo.jpg",
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "svc-sport",
-    nameFr: "Coaching Sportif",
-    nameEn: "Sports Coaching",
-    descriptionFr:
-      "Entraînement personnalisé avec nos coachs professionnels.",
-    descriptionEn:
-      "Personalized training with our professional coaches.",
-    pricePerHour: 20,
-    category: "sport",
-    image: "/images/services/sport.jpg",
+    image: "/images/espace-photo/photo-1.jpeg",
     isActive: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -57,9 +42,9 @@ const FALLBACK_SERVICES = [
       "Louez notre espace pour vos événements privés et célébrations.",
     descriptionEn:
       "Rent our space for your private events and celebrations.",
-    pricePerHour: 50,
+    pricePerHour: 0,
     category: "event",
-    image: "/images/services/event.jpg",
+    image: "/images/detente/detente-2.jpeg",
     isActive: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -69,12 +54,12 @@ const FALLBACK_SERVICES = [
     nameFr: "Espace Détente",
     nameEn: "Relaxation Area",
     descriptionFr:
-      "Un cadre paisible pour vous détendre en pleine nature.",
+      "Un cadre paisible pour vous détendre en pleine nature. Gratuit avec consommation.",
     descriptionEn:
-      "A peaceful setting to relax in nature.",
-    pricePerHour: 8,
+      "A peaceful setting to relax in nature. Free with any purchase.",
+    pricePerHour: 0,
     category: "relaxation",
-    image: "/images/services/relaxation.jpg",
+    image: "/images/detente/detente-1.jpeg",
     isActive: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -134,7 +119,7 @@ export async function POST(request: NextRequest) {
 
     const { nameFr, nameEn, descriptionFr, descriptionEn, pricePerHour, category, image } = body;
 
-    if (!nameFr || !nameEn || !descriptionFr || !descriptionEn || !pricePerHour || !category) {
+    if (!nameFr || !nameEn || !descriptionFr || !descriptionEn || pricePerHour === undefined || !category) {
       return NextResponse.json(
         { error: "Missing required fields: nameFr, nameEn, descriptionFr, descriptionEn, pricePerHour, category" },
         { status: 400 }

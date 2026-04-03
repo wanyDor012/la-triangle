@@ -8,8 +8,8 @@
     "contact": "Contact"
   },
   "home": {
-    "hero_title": "Votre espace de détente, loisirs et sport en plein air",
-    "hero_subtitle": "Découvrez La Triangle, un havre de paix au cœur de Goma avec espaces verts, aires de jeux, coaching sportif et bien plus.",
+    "hero_title": "Votre espace de détente et loisirs en plein air",
+    "hero_subtitle": "Découvrez La Triangle, un havre de paix au cœur de Goma avec espaces verts, aires de jeux, espaces photo et bien plus.",
     "book_now": "Réserver maintenant",
     "our_services": "Nos Services",
     "services_subtitle": "Découvrez tout ce que La Triangle a à offrir",
@@ -19,22 +19,25 @@
     "t1_name": "Marie K.",
     "t1_text": "Un endroit magnifique pour les enfants ! Mes enfants adorent l'aire de jeux et l'espace vert est parfait pour se détendre.",
     "t2_name": "Patrick M.",
-    "t2_text": "Les séances de coaching sportif sont excellentes. Le coach est professionnel et l'environnement en plein air rend l'exercice agréable.",
+    "t2_text": "Un endroit merveilleux pour se détendre et profiter de la nature. L'espace photo est parfait pour les moments spéciaux. Très recommandé !",
     "t3_name": "Amina S.",
     "t3_text": "Nous avons fait notre shooting photo de mariage ici. Le cadre naturel est absolument magnifique. Très recommandé !"
   },
   "services": {
     "title": "Nos Services",
-    "subtitle": "Tout ce dont vous avez besoin pour vos loisirs, détente et remise en forme",
+    "subtitle": "Tout ce dont vous avez besoin pour vos loisirs et détente",
     "per_hour": "/heure",
+    "per_hour_per_kid": "/heure par enfant",
+    "free_note": "Gratuit avec consommation",
+    "on_quote": "Sur devis",
     "book": "Réserver",
     "menu_title": "Snacks & Boissons",
     "menu_subtitle": "Rafraîchissez-vous avec notre sélection de boissons et collations",
+    "beer_title": "Bières",
     "categories": {
       "kids": "Enfants",
       "photo": "Espace Photo",
-      "relaxation": "Détente",
-      "fitness": "Sport & Fitness"
+      "relaxation": "Détente"
     }
   },
   "gallery": {
@@ -43,8 +46,8 @@
     "all": "Tout",
     "events": "Événements",
     "kids": "Enfants",
-    "fitness": "Sport & Fitness",
     "nature": "Nature & Détente",
+    "photo": "Espace Photo",
     "no_images": "Aucune image dans cette catégorie"
   },
   "booking": {
@@ -97,20 +100,42 @@
     "newBooking": "Nouvelle réservation",
     "confirmation_title": "Réservation confirmée !",
     "confirmation_text": "Votre réservation a été enregistrée. Vous recevrez une confirmation par email/SMS.",
-    "booking_ref": "Référence"
+    "booking_ref": "Référence",
+    "freeWithConsumption": "Gratuit avec toute consommation",
+    "priceNegotiable": "Prix selon l’événement — contactez l’admin",
+    "stepPayment": "Paiement",
+    "choosePayment": "Choisissez votre mode de paiement",
+    "paymentMethod": "Mode de paiement",
+    "methodCard": "Paiement par carte",
+    "methodCardDesc": "Payez en toute sécurité avec Visa, Mastercard ou autres cartes",
+    "methodMpesa": "M-Pesa",
+    "methodMpesaDesc": "Payez avec Vodacom M-Pesa mobile money",
+    "methodAirtel": "Airtel Money",
+    "methodAirtelDesc": "Payez avec Airtel Money mobile money",
+    "methodOrange": "Orange Money",
+    "methodOrangeDesc": "Payez avec Orange Money mobile money",
+    "methodCash": "Payer sur place",
+    "methodCashDesc": "Payez en espèces à votre arrivée à La Triangle",
+    "mobileMoney": "Mobile Money",
+    "mobileMoneyNumber": "Numéro mobile money",
+    "mobileMoneyPlaceholder": "+243 ...",
+    "confirmBooking": "Confirmer la réservation",
+    "confirmAndPay": "Confirmer & Payer",
+    "cashNotice": "Votre réservation sera maintenue. Veuillez arriver à l’heure et payer à la réception.",
+    "redirectNotice": "Vous serez redirigé pour compléter votre paiement.",
+    "paymentPending": "Paiement en attente — payer sur place"
   },
   "about": {
     "title": "À propos de La Triangle",
     "subtitle": "Votre destination de détente et loisirs à Goma",
     "story_title": "Notre histoire",
-    "story_text": "La Triangle est née de la vision de créer un espace unique à Goma où les familles, les amis et les sportifs peuvent se retrouver dans un cadre naturel et verdoyant. Notre espace vert offre une échappée belle au cœur de la ville, un lieu où la nature rencontre le bien-être.",
+    "story_text": "La Triangle est née de la vision de créer un espace unique à Goma où les familles et les amis peuvent se retrouver dans un cadre naturel et verdoyant. Notre espace vert offre une échappée belle au cœur de la ville, un lieu où la nature rencontre le bien-être.",
     "mission_title": "Notre mission",
-    "mission_text": "Offrir aux habitants de Goma et aux visiteurs un espace de qualité pour la détente, les loisirs, le sport et les événements, dans un environnement sain, sécurisé et accueillant.",
+    "mission_text": "Offrir aux habitants de Goma et aux visiteurs un espace de qualité pour la détente, les loisirs et les événements, dans un environnement sain, sécurisé et accueillant.",
     "unique_title": "Ce qui nous rend uniques",
     "unique_items": {
       "green": "Un vaste espace vert en plein cœur de Goma",
       "safe": "Un environnement sécurisé pour toute la famille",
-      "coach": "Un coach sportif professionnel",
       "events": "Des espaces photo aménagés pour vos événements",
       "snacks": "Des snacks et boissons rafraîchissantes"
     },
@@ -118,7 +143,14 @@
     "hours_weekday": "Lundi - Vendredi : 8h00 - 20h00",
     "hours_weekend": "Samedi - Dimanche : 7h00 - 21h00",
     "location_title": "Localisation",
-    "location_text": "Goma, République Démocratique du Congo"
+    "location_text": "Goma, République Démocratique du Congo",
+    "services_title": "Nos Espaces",
+    "relaxation_title": "Espace Détente",
+    "relaxation_desc": "Un cadre verdoyant et paisible pour vous relaxer en plein air. Notre espace détente est entièrement gratuit tant que vous consommez une boisson ou un snack de notre menu.",
+    "relaxation_price": "Gratuit avec toute consommation",
+    "events_title": "Location Espace Événements",
+    "events_desc": "Louez notre magnifique espace en plein air pour vos événements privés : fêtes, réunions, mariages, célébrations et bien plus. Parfait pour créer des moments inoubliables.",
+    "events_price": "Prix selon l’événement — contactez l’admin"
   },
   "contact": {
     "title": "Contactez-nous",
@@ -138,7 +170,7 @@
     "follow_us": "Suivez-nous"
   },
   "footer": {
-    "description": "Votre espace de détente, loisirs et sport en plein air à Goma.",
+    "description": "Votre espace de détente et loisirs en plein air à Goma.",
     "quick_links": "Liens rapides",
     "contact_us": "Contactez-nous",
     "follow_us": "Suivez-nous",

@@ -12,10 +12,10 @@ async function main() {
   // Create admin
   const passwordHash = await bcrypt.hash("admin123", 12);
   await prisma.admin.upsert({
-    where: { email: "admin@latriangle.cd" },
+    where: { email: "latriangle40@gmail.com" },
     update: {},
     create: {
-      email: "admin@latriangle.cd",
+      email: "latriangle40@gmail.com",
       passwordHash,
       name: "Admin La Triangle",
     },
@@ -113,15 +113,49 @@ async function main() {
   // Create sample gallery images
   const galleryImages = [
     { url: "/images/gallery/event-1.jpg", category: "events", captionFr: "Mariage au La Triangle", captionEn: "Wedding at La Triangle" },
-    { url: "/images/gallery/event-2.jpg", category: "events", captionFr: "Fête d'anniversaire", captionEn: "Birthday party" },
+    { url: "/images/gallery/event-2.jpg", category: "events", captionFr: "Fete d'anniversaire", captionEn: "Birthday party" },
     { url: "/images/gallery/kids-1.jpg", category: "kids", captionFr: "Aire de jeux", captionEn: "Play area" },
-    { url: "/images/gallery/fitness-1.jpg", category: "fitness", captionFr: "Séance de coaching", captionEn: "Coaching session" },
+    { url: "/images/gallery/fitness-1.jpg", category: "fitness", captionFr: "Seance de coaching", captionEn: "Coaching session" },
     { url: "/images/gallery/nature-1.jpg", category: "nature", captionFr: "Espace vert", captionEn: "Green space" },
     { url: "/images/gallery/nature-2.jpg", category: "nature", captionFr: "Coucher de soleil", captionEn: "Sunset view" },
   ];
 
   for (const img of galleryImages) {
     await prisma.galleryImage.create({ data: img });
+  }
+
+  // Create menu items
+  const snackItems = [
+    { name: "Galette", price: "2 000 FC", category: "snack", sortOrder: 0 },
+    { name: "Chips", price: "1 000 - 2 000 FC", category: "snack", sortOrder: 1 },
+    { name: "Saucisse", price: "3 000 FC", category: "snack", sortOrder: 2 },
+    { name: "Chikwang", price: "1 500 FC", category: "snack", sortOrder: 3 },
+    { name: "Jus mixte", price: "6 000 FC", category: "snack", sortOrder: 4 },
+    { name: "Jus de fraise", price: "6 000 FC", category: "snack", sortOrder: 5 },
+    { name: "Jus de canne", price: "2 000 FC", category: "snack", sortOrder: 6 },
+    { name: "Jus d'ananas", price: "3 500 FC", category: "snack", sortOrder: 7 },
+    { name: "Arachide", price: "2 000 FC", category: "snack", sortOrder: 8 },
+    { name: "Croquettes", price: "2 000 FC", category: "snack", sortOrder: 9 },
+    { name: "Biscuit", price: "5 000 FC", category: "snack", sortOrder: 10 },
+  ];
+
+  const beerItems = [
+    { name: "Tembo", price: "8 000 FC", category: "beer", sortOrder: 0 },
+    { name: "Doppel", price: "6 500 FC", category: "beer", sortOrder: 1 },
+    { name: "33", price: "6 500 FC", category: "beer", sortOrder: 2 },
+    { name: "Simba", price: "6 500 FC", category: "beer", sortOrder: 3 },
+    { name: "Mutzig", price: "6 000 FC", category: "beer", sortOrder: 4 },
+    { name: "Primus", price: "4 000 FC", category: "beer", sortOrder: 5 },
+    { name: "Club", price: "4 000 FC", category: "beer", sortOrder: 6 },
+    { name: "Amstel", price: "3 500 FC", category: "beer", sortOrder: 7 },
+    { name: "Beaufort", price: "4 500 FC", category: "beer", sortOrder: 8 },
+    { name: "Guinness", price: "4 500 FC", category: "beer", sortOrder: 9 },
+    { name: "Virunga", price: "3 500 FC", category: "beer", sortOrder: 10 },
+    { name: "Gatano", price: "5 000 FC", category: "beer", sortOrder: 11 },
+  ];
+
+  for (const item of [...snackItems, ...beerItems]) {
+    await prisma.menuItem.create({ data: item });
   }
 
   console.log("Seed completed successfully!");

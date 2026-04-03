@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import {
   BookOpen,
   Target,
@@ -9,15 +10,15 @@ import {
   MapPin,
   TreePine,
   Shield,
-  Dumbbell,
   Camera,
   Coffee,
+  Armchair,
+  Handshake,
 } from "lucide-react";
 
 const uniqueIcons: Record<string, React.ElementType> = {
   green: TreePine,
   safe: Shield,
-  coach: Dumbbell,
   events: Camera,
   snacks: Coffee,
 };
@@ -25,7 +26,6 @@ const uniqueIcons: Record<string, React.ElementType> = {
 const uniqueColors: Record<string, string> = {
   green: "text-green-600 bg-green-50",
   safe: "text-blue-600 bg-blue-50",
-  coach: "text-purple-600 bg-purple-50",
   events: "text-pink-600 bg-pink-50",
   snacks: "text-amber-600 bg-amber-50",
 };
@@ -33,7 +33,7 @@ const uniqueColors: Record<string, string> = {
 export default function AboutPage() {
   const t = useTranslations("about");
 
-  const uniqueKeys = ["green", "safe", "coach", "events", "snacks"];
+  const uniqueKeys = ["green", "safe", "events", "snacks"];
 
   return (
     <>
@@ -66,12 +66,14 @@ export default function AboutPage() {
             </p>
           </div>
 
-          {/* Placeholder for story image */}
-          <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl h-72 lg:h-96 flex items-center justify-center">
-            <div className="text-center">
-              <TreePine className="h-16 w-16 text-primary/30 mx-auto mb-3" />
-              <p className="text-gray-400 text-sm">Photo coming soon</p>
-            </div>
+          {/* Story image */}
+          <div className="relative rounded-2xl h-72 lg:h-96 overflow-hidden shadow-lg">
+            <Image
+              src="/images/detente/detente-5.jpeg"
+              alt="La Triangle - Our Space"
+              fill
+              className="object-cover"
+            />
           </div>
         </div>
       </section>
@@ -93,13 +95,84 @@ export default function AboutPage() {
         </div>
       </section>
 
+
+      {/* Our Spaces - Relaxation & Events */}
+      <section className="section-padding">
+        <h2 className="text-3xl font-display font-bold text-dark text-center mb-10">
+          {t("services_title")}
+        </h2>
+
+        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          {/* Relaxation Area */}
+          <div className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden border border-gray-100">
+            <div className="relative h-52 overflow-hidden">
+              <Image
+                src="/images/detente/detente-3.jpeg"
+                alt={t("relaxation_title")}
+                fill
+                className="object-cover"
+              />
+            </div>
+            <div className="p-6">
+              <div className="flex items-start gap-3 mb-3">
+                <div className="bg-green-50 p-2.5 rounded-xl shrink-0">
+                  <TreePine className="h-6 w-6 text-green-600" />
+                </div>
+                <h3 className="text-xl font-bold text-dark">
+                  {t("relaxation_title")}
+                </h3>
+              </div>
+              <p className="text-gray-600 text-sm leading-relaxed mb-4">
+                {t("relaxation_desc")}
+              </p>
+              <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+                <span className="text-green-700 font-bold text-lg">
+                  {t("relaxation_price")}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Event Space Rental */}
+          <div className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden border border-gray-100">
+            <div className="relative h-52 overflow-hidden">
+              <Image
+                src="/images/detente/detente-2.jpeg"
+                alt={t("events_title")}
+                fill
+                className="object-cover"
+              />
+            </div>
+            <div className="p-6">
+              <div className="flex items-start gap-3 mb-3">
+                <div className="bg-amber-50 p-2.5 rounded-xl shrink-0">
+                  <Armchair className="h-6 w-6 text-amber-600" />
+                </div>
+                <h3 className="text-xl font-bold text-dark">
+                  {t("events_title")}
+                </h3>
+              </div>
+              <p className="text-gray-600 text-sm leading-relaxed mb-4">
+                {t("events_desc")}
+              </p>
+              <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 flex items-center gap-2">
+                <Handshake className="h-5 w-5 text-amber-700" />
+                <span className="text-amber-700 font-bold text-lg">
+                  {t("events_price")}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* What Makes Us Unique */}
       <section className="section-padding">
         <h2 className="text-3xl font-display font-bold text-dark text-center mb-10">
           {t("unique_title")}
         </h2>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {uniqueKeys.map((key) => {
             const Icon = uniqueIcons[key];
             const colorClass = uniqueColors[key];
@@ -159,7 +232,7 @@ export default function AboutPage() {
               <div className="rounded-xl overflow-hidden">
                 <iframe
                   title="La Triangle Location"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63800.27!2d29.2!3d-1.68!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19ddb692a17f097d%3A0x68c1ce1c5e44b4e2!2sGoma!5e0!3m2!1sfr!2scd!4v1700000000000"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1993.76!2d29.228!3d-1.680!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s!2s86F4%2BJV7%20Goma!5e0!3m2!1sfr!2scd!4v1700000000000"
                   width="100%"
                   height="200"
                   style={{ border: 0 }}

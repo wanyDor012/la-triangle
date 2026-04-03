@@ -22,7 +22,7 @@ interface Payment {
 const STATUS_OPTIONS = [
   { value: "all", label: "Tous" },
   { value: "pending", label: "En attente" },
-  { value: "completed", label: "Complete" },
+  { value: "successful", label: "Reussi" },
   { value: "failed", label: "Echoue" },
 ];
 
@@ -48,12 +48,12 @@ export default function PaymentsPage() {
   const statusBadge = (status: string) => {
     const map: Record<string, string> = {
       pending: "bg-yellow-100 text-yellow-800",
-      completed: "bg-green-100 text-green-800",
+      successful: "bg-green-100 text-green-800",
       failed: "bg-red-100 text-red-800",
     };
     const labels: Record<string, string> = {
       pending: "En attente",
-      completed: "Complete",
+      successful: "Reussi",
       failed: "Echoue",
     };
     return (

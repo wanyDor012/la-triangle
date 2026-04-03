@@ -27,7 +27,7 @@ export async function GET() {
       prisma.payment.aggregate({
         _sum: { amount: true },
         where: {
-          status: "completed",
+          status: "successful",
           createdAt: { gte: startOfMonth, lte: endOfMonth },
         },
       }),

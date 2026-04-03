@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
   try {
@@ -27,6 +28,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const rateLimited = rateLimit(request, { limit: 5, windowMs: 60_000 });
+  if (rateLimited) return rateLimited;
+
   try {
     const body = await request.json();
 
@@ -91,22 +95,20 @@ export async function POST(request: NextRequest) {
       } else {
         // Fallback: check if it's one of our hardcoded service IDs
         const fallbackPrices: Record<string, number> = {
-          "svc-playground": 10,
-          "svc-photo": 15,
-          "svc-sport": 20,
-          "svc-event": 50,
-          "svc-relaxation": 8,
+          "svc-playground": 2,
+          "svc-photo": 25,
+          "svc-event": 0,
+          "svc-relaxation": 0,
         };
-        pricePerHour = fallbackPrices[serviceId] || 10;
+        pricePerHour = fallbackPrices[serviceId] || 2;
       }
     } catch {
       // DB error - use fallback pricing
       const fallbackPrices: Record<string, number> = {
-        "svc-playground": 10,
-        "svc-photo": 15,
-        "svc-sport": 20,
-        "svc-event": 50,
-        "svc-relaxation": 8,
+        "svc-playground": 2,
+        "svc-photo": 25,
+        "svc-event": 0,
+        "svc-relaxation": 0,
       };
       pricePerHour = fallbackPrices[serviceId] || 10;
     }

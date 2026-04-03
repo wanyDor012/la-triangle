@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import {
   Baby,
   Camera,
   TreePine,
-  Dumbbell,
   Armchair,
   ArrowRight,
 } from "lucide-react";
@@ -16,7 +17,9 @@ interface Service {
   icon: React.ElementType;
   color: string;
   bgColor: string;
-  price: number;
+  price: number | null;
+  priceType: "per_hour" | "per_hour_per_kid" | "free" | "on_quote";
+  image: string;
   nameEn: string;
   nameFr: string;
   descEn: string;
@@ -29,7 +32,9 @@ const services: Service[] = [
     icon: Baby,
     color: "text-pink-600",
     bgColor: "bg-pink-50",
-    price: 5,
+    price: 2,
+    priceType: "per_hour_per_kid",
+    image: "/images/enfants/enfants-1.jpeg",
     nameFr: "Aire de jeux enfants",
     nameEn: "Kids Play Area",
     descFr:
@@ -42,7 +47,9 @@ const services: Service[] = [
     icon: Camera,
     color: "text-blue-600",
     bgColor: "bg-blue-50",
-    price: 10,
+    price: 25,
+    priceType: "per_hour",
+    image: "/images/espace-photo/photo-1.jpeg",
     nameFr: "Espace Photo",
     nameEn: "Photo Space",
     descFr:
@@ -55,52 +62,85 @@ const services: Service[] = [
     icon: TreePine,
     color: "text-green-600",
     bgColor: "bg-green-50",
-    price: 3,
+    price: 0,
+    priceType: "free",
+    image: "/images/detente/detente-1.jpeg",
     nameFr: "Espace Détente",
     nameEn: "Relaxation Area",
     descFr:
-      "Un cadre verdoyant et paisible pour vous relaxer en plein air, lire ou simplement profiter de la nature.",
+      "Un cadre verdoyant et paisible pour vous relaxer en plein air. Gratuit avec toute consommation.",
     descEn:
-      "A green and peaceful setting to relax outdoors, read or simply enjoy nature.",
-  },
-  {
-    key: "fitness",
-    icon: Dumbbell,
-    color: "text-purple-600",
-    bgColor: "bg-purple-50",
-    price: 8,
-    nameFr: "Coaching Sportif",
-    nameEn: "Fitness Coaching",
-    descFr:
-      "Des séances de coaching sportif en plein air avec un coach professionnel. Remise en forme garantie.",
-    descEn:
-      "Outdoor fitness coaching sessions with a professional coach. Get in shape guaranteed.",
+      "A green and peaceful setting to relax outdoors. Free with any purchase.",
   },
   {
     key: "events",
     icon: Armchair,
     color: "text-amber-600",
     bgColor: "bg-amber-50",
-    price: 15,
+    price: null,
+    priceType: "on_quote",
+    image: "/images/detente/detente-2.jpeg",
     nameFr: "Location Espace Événements",
     nameEn: "Event Space Rental",
     descFr:
-      "Louez notre espace pour vos événements privés : fêtes, réunions, célébrations en plein air.",
+      "Louez notre espace pour vos événements privés : fêtes, réunions, célébrations en plein air. Prix à discuter.",
     descEn:
-      "Rent our space for private events: parties, meetings, outdoor celebrations.",
+      "Rent our space for private events: parties, meetings, outdoor celebrations. Price on request.",
   },
 ];
 
-const snackMenu = [
-  { name: "Lait", price: 1 },
-  { name: "Jus frais", price: 2 },
-  { name: "Gateau", price: 3 },
-  { name: "Bière", price: 2 },
-  { name: "Eau", price: 0.5 },
+const defaultSnackMenu = [
+  { name: "Galette", price: "2 000 FC" },
+  { name: "Chips", price: "1 000 - 2 000 FC" },
+  { name: "Saucisse", price: "3 000 FC" },
+  { name: "Chikwang", price: "1 500 FC" },
+  { name: "Jus mixte", price: "6 000 FC" },
+  { name: "Jus de fraise", price: "6 000 FC" },
+  { name: "Jus de canne", price: "2 000 FC" },
+  { name: "Jus d'ananas", price: "3 500 FC" },
+  { name: "Arachide", price: "2 000 FC" },
+  { name: "Croquettes", price: "2 000 FC" },
+  { name: "Biscuit", price: "5 000 FC" },
+];
+
+const defaultBeerMenu = [
+  { name: "Tembo", price: "8 000 FC" },
+  { name: "Doppel", price: "6 500 FC" },
+  { name: "33", price: "6 500 FC" },
+  { name: "Simba", price: "6 500 FC" },
+  { name: "Mutzig", price: "6 000 FC" },
+  { name: "Primus", price: "4 000 FC" },
+  { name: "Club", price: "4 000 FC" },
+  { name: "Amstel", price: "3 500 FC" },
+  { name: "Beaufort", price: "4 500 FC" },
+  { name: "Guinness", price: "4 500 FC" },
+  { name: "Virunga", price: "3 500 FC" },
+  { name: "Gatano", price: "5 000 FC" },
 ];
 
 export default function ServicesPage() {
   const t = useTranslations("services");
+  const [snackMenu, setSnackMenu] = useState(defaultSnackMenu);
+  const [beerMenu, setBeerMenu] = useState(defaultBeerMenu);
+
+  useEffect(() => {
+    fetch("/api/menu")
+      .then((res) => res.json())
+      .then((data) => {
+        const items = data.items || [];
+        if (items.length > 0) {
+          const snacks = items
+            .filter((i: { category: string }) => i.category === "snack")
+            .map((i: { name: string; price: string }) => ({ name: i.name, price: i.price }));
+          const beers = items
+            .filter((i: { category: string }) => i.category === "beer")
+            .map((i: { name: string; price: string }) => ({ name: i.name, price: i.price }));
+          if (snacks.length > 0) setSnackMenu(snacks);
+          if (beers.length > 0) setBeerMenu(beers);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <>
@@ -118,7 +158,7 @@ export default function ServicesPage() {
 
       {/* Services Grid */}
       <section className="section-padding">
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
           {services.map((service) => {
             const Icon = service.icon;
             return (
@@ -126,11 +166,14 @@ export default function ServicesPage() {
                 key={service.key}
                 className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden border border-gray-100"
               >
-                {/* Placeholder image area */}
-                <div
-                  className={`${service.bgColor} h-48 flex items-center justify-center`}
-                >
-                  <Icon className={`h-20 w-20 ${service.color} opacity-40`} />
+                {/* Real image */}
+                <div className="relative h-48 overflow-hidden">
+                  <Image
+                    src={service.image}
+                    alt={service.nameFr}
+                    fill
+                    className="object-cover"
+                  />
                 </div>
 
                 <div className="p-6">
@@ -153,12 +196,29 @@ export default function ServicesPage() {
 
                   <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                     <div>
-                      <span className="text-2xl font-bold text-primary">
-                        ${service.price}
-                      </span>
-                      <span className="text-gray-500 text-sm">
-                        {t("per_hour")}
-                      </span>
+                      {service.priceType === "free" ? (
+                        <>
+                          <span className="text-2xl font-bold text-green-600">
+                            Gratuit*
+                          </span>
+                          <span className="text-gray-500 text-xs block">
+                            {t("free_note")}
+                          </span>
+                        </>
+                      ) : service.priceType === "on_quote" ? (
+                        <span className="text-2xl font-bold text-primary">
+                          {t("on_quote")}
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-2xl font-bold text-primary">
+                            ${service.price}
+                          </span>
+                          <span className="text-gray-500 text-sm">
+                            {t(service.priceType)}
+                          </span>
+                        </>
+                      )}
                     </div>
                     <Link
                       href="/booking"
@@ -187,34 +247,70 @@ export default function ServicesPage() {
             </p>
           </div>
 
-          <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-primary text-white">
-                  <th className="text-left px-6 py-4 font-semibold">Item</th>
-                  <th className="text-right px-6 py-4 font-semibold">
-                    Prix (USD)
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {snackMenu.map((item, i) => (
-                  <tr
-                    key={item.name}
-                    className={`${
-                      i % 2 === 0 ? "bg-white" : "bg-gray-50"
-                    } hover:bg-accent/50 transition-colors`}
-                  >
-                    <td className="px-6 py-4 text-dark font-medium">
-                      {item.name}
-                    </td>
-                    <td className="px-6 py-4 text-right text-primary font-bold">
-                      ${item.price.toFixed(2)}
-                    </td>
+          <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+            {/* Snacks & Drinks */}
+            <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-primary text-white">
+                    <th className="text-left px-5 py-3 font-semibold text-sm">Item</th>
+                    <th className="text-right px-5 py-3 font-semibold text-sm">
+                      Prix (FC)
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {snackMenu.map((item, i) => (
+                    <tr
+                      key={item.name}
+                      className={`${
+                        i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                      } hover:bg-accent/50 transition-colors`}
+                    >
+                      <td className="px-5 py-2.5 text-dark font-medium text-sm">
+                        {item.name}
+                      </td>
+                      <td className="px-5 py-2.5 text-right text-primary font-bold text-sm">
+                        {item.price}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Beers */}
+            <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-amber-700 text-white">
+                    <th className="text-left px-5 py-3 font-semibold text-sm">
+                      {t("beer_title")}
+                    </th>
+                    <th className="text-right px-5 py-3 font-semibold text-sm">
+                      Prix (FC)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {beerMenu.map((item, i) => (
+                    <tr
+                      key={item.name}
+                      className={`${
+                        i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                      } hover:bg-accent/50 transition-colors`}
+                    >
+                      <td className="px-5 py-2.5 text-dark font-medium text-sm">
+                        {item.name}
+                      </td>
+                      <td className="px-5 py-2.5 text-right text-amber-700 font-bold text-sm">
+                        {item.price}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>

@@ -22,8 +22,7 @@ interface GalleryImage {
 const CATEGORIES = [
   { value: "all", label: "Toutes" },
   { value: "leisure", label: "Loisirs" },
-  { value: "sport", label: "Sport" },
-  { value: "event", label: "Evenement" },
+{ value: "event", label: "Evenement" },
   { value: "relaxation", label: "Detente" },
   { value: "ambiance", label: "Ambiance" },
 ];

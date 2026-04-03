@@ -24,14 +24,31 @@ export default function ContactPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    // Placeholder: in production this would call an API
-    console.log("Contact form submitted:", formData);
-    setSubmitted(true);
-    setFormData({ name: "", email: "", phone: "", message: "" });
-    setTimeout(() => setSubmitted(false), 5000);
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed to send message");
+      }
+      setSubmitted(true);
+      setFormData({ name: "", email: "", phone: "", message: "" });
+      setTimeout(() => setSubmitted(false), 5000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to send message");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -60,6 +77,12 @@ export default function ContactPage() {
                 <div className="mb-6 flex items-center gap-3 bg-green-50 text-green-700 px-5 py-4 rounded-xl border border-green-200">
                   <CheckCircle2 className="h-5 w-5 shrink-0" />
                   <p className="font-medium">{t("success")}</p>
+                </div>
+              )}
+
+              {error && (
+                <div className="mb-6 flex items-center gap-3 bg-red-50 text-red-700 px-5 py-4 rounded-xl border border-red-200">
+                  <p className="font-medium">{error}</p>
                 </div>
               )}
 
@@ -129,9 +152,10 @@ export default function ContactPage() {
 
               <button
                 type="submit"
-                className="btn-primary inline-flex items-center gap-2"
+                disabled={submitting}
+                className="btn-primary inline-flex items-center gap-2 disabled:opacity-60"
               >
-                {t("send")}
+                {submitting ? t("sending") || "..." : t("send")}
                 <Send className="h-4 w-4" />
               </button>
             </form>
@@ -152,7 +176,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">{t("phone")}</p>
-                    <p className="text-dark font-medium">+243 97 000 0000</p>
+                    <p className="text-dark font-medium">+243 994 292 728</p>
                   </div>
                 </div>
 
@@ -163,7 +187,7 @@ export default function ContactPage() {
                   <div>
                     <p className="text-sm text-gray-500">{t("email")}</p>
                     <p className="text-dark font-medium">
-                      info@latriangle.cd
+                      latriangle40@gmail.com
                     </p>
                   </div>
                 </div>
@@ -174,7 +198,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">{t("whatsapp")}</p>
-                    <p className="text-dark font-medium">+243 97 000 0000</p>
+                    <p className="text-dark font-medium">+243 994 292 728</p>
                   </div>
                 </div>
 
@@ -229,7 +253,7 @@ export default function ContactPage() {
             <div className="rounded-2xl overflow-hidden shadow-sm border border-gray-100">
               <iframe
                 title="La Triangle Location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63800.27!2d29.2!3d-1.68!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19ddb692a17f097d%3A0x68c1ce1c5e44b4e2!2sGoma!5e0!3m2!1sfr!2scd!4v1700000000000"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1993.76!2d29.228!3d-1.680!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s!2s86F4%2BJV7%20Goma!5e0!3m2!1sfr!2scd!4v1700000000000"
                 width="100%"
                 height="250"
                 style={{ border: 0 }}

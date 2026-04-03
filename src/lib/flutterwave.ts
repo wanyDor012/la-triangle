@@ -1,6 +1,8 @@
 const FLUTTERWAVE_SECRET_KEY = process.env.FLUTTERWAVE_SECRET_KEY || "";
 const FLUTTERWAVE_BASE_URL = "https://api.flutterwave.com/v3";
 
+export type PaymentMethod = "card" | "mpesa" | "airtel" | "orange" | "cash";
+
 export interface FlutterwavePaymentParams {
   txRef: string;
   amount: number;
@@ -11,6 +13,7 @@ export interface FlutterwavePaymentParams {
   customerPhone: string;
   title?: string;
   description?: string;
+  paymentMethod?: PaymentMethod;
 }
 
 export interface FlutterwavePaymentResponse {
@@ -39,32 +42,39 @@ export async function initializePayment(
     customerPhone,
     title = "La Triangle Booking",
     description = "Booking payment",
+    paymentMethod = "card",
   } = params;
+
+  // Map payment method to Flutterwave payment options
+  const paymentOptions = getFlutterwavePaymentOptions(paymentMethod);
 
   // If we have real keys, call Flutterwave API
   if (FLUTTERWAVE_SECRET_KEY && FLUTTERWAVE_SECRET_KEY !== "test") {
     try {
+      const payload: Record<string, unknown> = {
+        tx_ref: txRef,
+        amount,
+        currency,
+        redirect_url: redirectUrl,
+        customer: {
+          email: customerEmail || "latriangle40@gmail.com",
+          name: customerName,
+          phonenumber: customerPhone,
+        },
+        customizations: {
+          title,
+          description,
+        },
+        ...paymentOptions,
+      };
+
       const response = await fetch(`${FLUTTERWAVE_BASE_URL}/payments`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${FLUTTERWAVE_SECRET_KEY}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          tx_ref: txRef,
-          amount,
-          currency,
-          redirect_url: redirectUrl,
-          customer: {
-            email: customerEmail || "guest@latriangle.com",
-            name: customerName,
-            phonenumber: customerPhone,
-          },
-          customizations: {
-            title,
-            description,
-          },
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data: FlutterwavePaymentResponse = await response.json();
@@ -83,6 +93,23 @@ export async function initializePayment(
   // Mock payment URL for development
   const mockPaymentUrl = `/api/payments/mock-callback?tx_ref=${txRef}&status=successful&transaction_id=mock_${Date.now()}`;
   return { paymentUrl: mockPaymentUrl, txRef };
+}
+
+/**
+ * Map our payment method to Flutterwave payment_options and meta.
+ */
+function getFlutterwavePaymentOptions(method: PaymentMethod): Record<string, unknown> {
+  switch (method) {
+    case "mpesa":
+      return { payment_options: "mobilemoneyghana,mobilemoneyfranco", meta: { payment_type: "mpesa" } };
+    case "airtel":
+      return { payment_options: "mobilemoneyfranco", meta: { payment_type: "airtel" } };
+    case "orange":
+      return { payment_options: "mobilemoneyfranco", meta: { payment_type: "orange" } };
+    case "card":
+    default:
+      return { payment_options: "card" };
+  }
 }
 
 /**

@@ -2,38 +2,50 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { X, ZoomIn } from "lucide-react";
 
-type Category = "all" | "events" | "kids" | "fitness" | "nature";
+type Category = "all" | "events" | "kids" | "nature" | "photo";
 
 interface GalleryItem {
   id: number;
   category: Category;
   caption: string;
-  color: string;
+  src: string;
+  type: "image" | "video";
 }
 
 const galleryItems: GalleryItem[] = [
-  { id: 1, category: "events", caption: "Wedding photo shoot", color: "bg-rose-200" },
-  { id: 2, category: "kids", caption: "Kids play area", color: "bg-sky-200" },
-  { id: 3, category: "fitness", caption: "Outdoor fitness session", color: "bg-violet-200" },
-  { id: 4, category: "nature", caption: "Green garden view", color: "bg-emerald-200" },
-  { id: 5, category: "events", caption: "Birthday celebration", color: "bg-amber-200" },
-  { id: 6, category: "kids", caption: "Children having fun", color: "bg-pink-200" },
-  { id: 7, category: "fitness", caption: "Group training", color: "bg-purple-200" },
-  { id: 8, category: "nature", caption: "Sunset at La Triangle", color: "bg-orange-200" },
-  { id: 9, category: "events", caption: "Corporate event", color: "bg-teal-200" },
-  { id: 10, category: "kids", caption: "Playground fun", color: "bg-cyan-200" },
-  { id: 11, category: "nature", caption: "Tropical plants", color: "bg-lime-200" },
-  { id: 12, category: "fitness", caption: "Yoga outdoors", color: "bg-indigo-200" },
+  // Kids (3 photos)
+  { id: 1, category: "kids", caption: "Aire de jeux enfants", src: "/images/enfants/enfants-1.jpeg", type: "image" },
+  { id: 2, category: "kids", caption: "Enfants qui s'amusent", src: "/images/enfants/enfants-2.jpeg", type: "image" },
+  { id: 3, category: "kids", caption: "Jeux en plein air", src: "/images/enfants/enfants-3.jpeg", type: "image" },
+  // Photo space (6 photos)
+  { id: 4, category: "photo", caption: "Espace photo aménagé", src: "/images/espace-photo/photo-1.jpeg", type: "image" },
+  { id: 5, category: "photo", caption: "Décor photo naturel", src: "/images/espace-photo/photo-2.jpeg", type: "image" },
+  { id: 6, category: "photo", caption: "Shooting photo", src: "/images/espace-photo/photo-3.jpeg", type: "image" },
+  { id: 7, category: "photo", caption: "Espace photo extérieur", src: "/images/espace-photo/photo-4.jpeg", type: "image" },
+  { id: 8, category: "photo", caption: "Espace photo créatif", src: "/images/espace-photo/photo-5.jpeg", type: "image" },
+  { id: 9, category: "photo", caption: "Studio en plein air", src: "/images/espace-photo/photo-6.jpeg", type: "image" },
+  // Nature / Détente (5 photos)
+  { id: 10, category: "nature", caption: "Espace vert", src: "/images/detente/detente-1.jpeg", type: "image" },
+  { id: 11, category: "nature", caption: "Jardin verdoyant", src: "/images/detente/detente-2.jpeg", type: "image" },
+  { id: 12, category: "nature", caption: "Coin détente", src: "/images/detente/detente-3.jpeg", type: "image" },
+  { id: 13, category: "nature", caption: "Nature paisible", src: "/images/detente/detente-4.jpeg", type: "image" },
+  { id: 14, category: "nature", caption: "Vue sur le jardin", src: "/images/detente/detente-5.jpeg", type: "image" },
+  // Events (2 videos + 2 photos)
+  { id: 15, category: "events", caption: "Événement à La Triangle", src: "/images/evenement/event-1.mp4", type: "video" },
+  { id: 16, category: "events", caption: "Célébration en plein air", src: "/images/evenement/event-2.mp4", type: "video" },
+  { id: 17, category: "events", caption: "Fête privée", src: "/images/evenement/event-3.jpeg", type: "image" },
+  { id: 18, category: "events", caption: "Réception événementielle", src: "/images/evenement/event-4.jpeg", type: "image" },
 ];
 
 const filterKeys: { key: Category; label: string }[] = [
   { key: "all", label: "all" },
   { key: "events", label: "events" },
   { key: "kids", label: "kids" },
-  { key: "fitness", label: "fitness" },
   { key: "nature", label: "nature" },
+  { key: "photo", label: "photo" },
 ];
 
 export default function GalleryPage() {
@@ -89,14 +101,20 @@ export default function GalleryPage() {
                 onClick={() => setLightboxItem(item)}
                 className="group relative aspect-square rounded-xl overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
               >
-                {/* Placeholder colored div */}
-                <div
-                  className={`${item.color} w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:scale-105`}
-                >
-                  <span className="text-gray-600/50 font-display text-4xl font-bold">
-                    LT
-                  </span>
-                </div>
+                {item.type === "video" ? (
+                  <video
+                    src={item.src}
+                    muted
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <Image
+                    src={item.src}
+                    alt={item.caption}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                )}
 
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300 flex items-center justify-center">
@@ -132,19 +150,23 @@ export default function GalleryPage() {
               <X className="h-8 w-8" />
             </button>
 
-            {/* Larger placeholder */}
-            <div
-              className={`${lightboxItem.color} w-full aspect-video rounded-2xl flex items-center justify-center`}
-            >
-              <div className="text-center">
-                <span className="text-gray-600/40 font-display text-8xl font-bold block">
-                  LT
-                </span>
-                <p className="text-gray-600/60 text-sm mt-2">
-                  Image placeholder
-                </p>
+            {lightboxItem.type === "video" ? (
+              <video
+                src={lightboxItem.src}
+                controls
+                autoPlay
+                className="w-full rounded-2xl"
+              />
+            ) : (
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden">
+                <Image
+                  src={lightboxItem.src}
+                  alt={lightboxItem.caption}
+                  fill
+                  className="object-cover"
+                />
               </div>
-            </div>
+            )}
 
             <div className="bg-white rounded-b-2xl px-6 py-4 -mt-2">
               <p className="text-dark font-semibold">{lightboxItem.caption}</p>

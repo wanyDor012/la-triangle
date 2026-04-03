@@ -24,8 +24,8 @@ const config: Config = {
         cream: "#FFF8F0",
       },
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
-        display: ["Playfair Display", "serif"],
+        sans: ["Outfit", "sans-serif"],
+        display: ["Cormorant Garamond", "serif"],
       },
     },
   },

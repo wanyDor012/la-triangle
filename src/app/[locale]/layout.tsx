@@ -7,9 +7,42 @@ import Footer from "@/components/layout/Footer";
 import "../globals.css";
 
 export const metadata = {
-  title: "La Triangle - Détente, Loisirs & Sport à Goma",
+  title: {
+    default: "La Triangle - Detente & Loisirs a Goma",
+    template: "%s | La Triangle",
+  },
   description:
-    "Votre espace de détente, loisirs et sport en plein air à Goma, RDC. Aire de jeux, espace photo, coaching sportif et plus.",
+    "Votre espace de detente et loisirs en plein air a Goma, RDC. Aire de jeux, espace photo, detente et plus.",
+  keywords: [
+    "La Triangle",
+    "Goma",
+    "loisirs",
+    "detente",
+    "aire de jeux",
+    "espace photo",
+    "RDC",
+    "Congo",
+    "evenements",
+  ],
+  openGraph: {
+    title: "La Triangle - Detente & Loisirs a Goma",
+    description:
+      "Votre espace de detente et loisirs en plein air a Goma, RDC.",
+    url: "https://latriangle.com",
+    siteName: "La Triangle",
+    locale: "fr_CD",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "La Triangle - Detente & Loisirs a Goma",
+    description:
+      "Votre espace de detente et loisirs en plein air a Goma, RDC.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default async function LocaleLayout({

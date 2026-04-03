@@ -12,14 +12,18 @@ import {
   CreditCard,
   LogOut,
   Triangle,
+  MessageSquare,
+  UtensilsCrossed,
 } from "lucide-react";
 
 const navItems = [
   { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/admin/bookings", label: "Reservations", icon: CalendarDays },
   { href: "/admin/services", label: "Services", icon: Wrench },
+  { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/admin/gallery", label: "Galerie", icon: Image },
   { href: "/admin/payments", label: "Paiements", icon: CreditCard },
+  { href: "/admin/messages", label: "Messages", icon: MessageSquare },
 ];
 
 export default function AdminLayout({

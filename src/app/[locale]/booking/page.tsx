@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { Baby, Camera, TreePine, Armchair, CreditCard, Smartphone, Banknote } from "lucide-react";
 
 interface Service {
   id: string;
@@ -14,6 +16,8 @@ interface Service {
   image?: string | null;
 }
 
+type PaymentMethod = "card" | "mpesa" | "airtel" | "orange" | "cash";
+
 interface BookingForm {
   serviceId: string;
   date: string;
@@ -22,6 +26,7 @@ interface BookingForm {
   customerName: string;
   customerPhone: string;
   customerEmail: string;
+  paymentMethod: PaymentMethod;
 }
 
 interface BookingResponse {
@@ -40,6 +45,67 @@ const TIME_SLOTS = [
 ];
 
 const DURATION_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+const PAYMENT_METHODS: { id: PaymentMethod; icon: React.ElementType; color: string; bgColor: string }[] = [
+  { id: "card", icon: CreditCard, color: "text-blue-600", bgColor: "bg-blue-50" },
+  { id: "mpesa", icon: Smartphone, color: "text-green-600", bgColor: "bg-green-50" },
+  { id: "airtel", icon: Smartphone, color: "text-red-600", bgColor: "bg-red-50" },
+  { id: "orange", icon: Smartphone, color: "text-orange-600", bgColor: "bg-orange-50" },
+  { id: "cash", icon: Banknote, color: "text-emerald-600", bgColor: "bg-emerald-50" },
+];
+
+// Map service categories to images and icons (matching the services page)
+const SERVICE_META: Record<string, { image: string; icon: React.ElementType; color: string; bgColor: string }> = {
+  kids: {
+    image: "/images/enfants/enfants-1.jpeg",
+    icon: Baby,
+    color: "text-pink-600",
+    bgColor: "bg-pink-50",
+  },
+  photo: {
+    image: "/images/espace-photo/photo-1.jpeg",
+    icon: Camera,
+    color: "text-blue-600",
+    bgColor: "bg-blue-50",
+  },
+  relaxation: {
+    image: "/images/detente/detente-1.jpeg",
+    icon: TreePine,
+    color: "text-green-600",
+    bgColor: "bg-green-50",
+  },
+  events: {
+    image: "/images/detente/detente-2.jpeg",
+    icon: Armchair,
+    color: "text-amber-600",
+    bgColor: "bg-amber-50",
+  },
+};
+
+const FALLBACK_IMAGES = [
+  "/images/enfants/enfants-2.jpeg",
+  "/images/espace-photo/photo-2.jpeg",
+  "/images/detente/detente-3.jpeg",
+  "/images/detente/detente-4.jpeg",
+];
+
+function getServiceMeta(service: Service, index: number) {
+  const cat = service.category?.toLowerCase() || "";
+  if (SERVICE_META[cat]) return SERVICE_META[cat];
+
+  const name = (service.nameEn + " " + service.nameFr).toLowerCase();
+  if (name.includes("kid") || name.includes("enfant")) return SERVICE_META.kids;
+  if (name.includes("photo")) return SERVICE_META.photo;
+  if (name.includes("relax") || name.includes("détente") || name.includes("detente")) return SERVICE_META.relaxation;
+  if (name.includes("event") || name.includes("événement") || name.includes("location")) return SERVICE_META.events;
+
+  return {
+    image: FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
+    icon: TreePine,
+    color: "text-green-600",
+    bgColor: "bg-green-50",
+  };
+}
 
 export default function BookingPage() {
   const t = useTranslations("booking");
@@ -60,9 +126,9 @@ export default function BookingPage() {
     customerName: "",
     customerPhone: "",
     customerEmail: "",
+    paymentMethod: "card",
   });
 
-  // Detect locale from path
   const getLocale = useCallback(() => {
     if (typeof window !== "undefined") {
       const path = window.location.pathname;
@@ -112,13 +178,15 @@ export default function BookingPage() {
         return !!form.date && !!form.startTime && form.durationHours >= 1;
       case 3:
         return !!form.customerName.trim() && !!form.customerPhone.trim();
+      case 4:
+        return !!form.paymentMethod;
       default:
         return true;
     }
   }
 
   function nextStep() {
-    if (canProceed() && step < 4) {
+    if (canProceed() && step < 5) {
       setStep(step + 1);
     }
   }
@@ -135,7 +203,6 @@ export default function BookingPage() {
     setError("");
 
     try {
-      // Create the booking
       const bookingRes = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -158,24 +225,27 @@ export default function BookingPage() {
       const bookingData: BookingResponse = await bookingRes.json();
       setBookingResult(bookingData);
 
-      // Initiate payment
       try {
         const paymentRes = await fetch("/api/payments/initiate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bookingId: bookingData.booking.id }),
+          body: JSON.stringify({
+            bookingId: bookingData.booking.id,
+            paymentMethod: form.paymentMethod,
+          }),
         });
 
         if (paymentRes.ok) {
           const paymentData = await paymentRes.json();
-          setPaymentUrl(paymentData.paymentUrl);
+          if (paymentData.paymentUrl) {
+            setPaymentUrl(paymentData.paymentUrl);
+          }
         }
       } catch {
-        // Payment initiation failed, but booking was created - show confirmation anyway
         console.error("Payment initiation failed");
       }
 
-      setStep(5); // Confirmation step
+      setStep(6);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -183,17 +253,15 @@ export default function BookingPage() {
     }
   }
 
-  // Get today's date for min attribute
   const today = new Date().toISOString().split("T")[0];
-
-  // -- Render helpers --
 
   function renderProgressIndicator() {
     const steps = [
       { num: 1, label: t("stepService") },
       { num: 2, label: t("stepDateTime") },
       { num: 3, label: t("stepInfo") },
-      { num: 4, label: t("stepReview") },
+      { num: 4, label: t("stepPayment") },
+      { num: 5, label: t("stepReview") },
     ];
 
     return (
@@ -255,49 +323,92 @@ export default function BookingPage() {
         <h2 className="text-2xl font-bold text-[#2D6A4F] mb-6">
           {t("selectService")}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {services.map((service) => (
-            <button
-              key={service.id}
-              type="button"
-              onClick={() => updateForm({ serviceId: service.id })}
-              className={`text-left p-5 rounded-xl border-2 transition-all hover:shadow-md ${
-                form.serviceId === service.id
-                  ? "border-[#2D6A4F] bg-[#2D6A4F]/5 shadow-md"
-                  : "border-gray-200 hover:border-[#D4A373]"
-              }`}
-            >
-              {service.image && (
-                <div className="w-full h-32 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-lg mb-3 flex items-center justify-center">
-                  <span className="text-primary/50 text-sm">{getServiceName(service)}</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {services.map((service, index) => {
+            const meta = getServiceMeta(service, index);
+            const Icon = meta.icon;
+            const isSelected = form.serviceId === service.id;
+
+            return (
+              <button
+                key={service.id}
+                type="button"
+                onClick={() => updateForm({ serviceId: service.id })}
+                className={`text-left rounded-2xl border-2 transition-all hover:shadow-lg overflow-hidden ${
+                  isSelected
+                    ? "border-[#2D6A4F] shadow-lg ring-2 ring-[#2D6A4F]/20"
+                    : "border-gray-200 hover:border-[#D4A373]"
+                }`}
+              >
+                {/* Service Image */}
+                <div className="relative h-44 overflow-hidden">
+                  <Image
+                    src={meta.image}
+                    alt={getServiceName(service)}
+                    fill
+                    className="object-cover"
+                  />
+                  {isSelected && (
+                    <div className="absolute inset-0 bg-[#2D6A4F]/20 flex items-center justify-center">
+                      <div className="bg-white rounded-full p-2">
+                        <svg className="w-6 h-6 text-[#2D6A4F]" fill="currentColor" viewBox="0 0 20 20">
+                          <path
+                            fillRule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-              <h3 className="font-bold text-lg text-gray-900 mb-1">
-                {getServiceName(service)}
-              </h3>
-              <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                {getServiceDescription(service)}
-              </p>
-              <div className="flex items-center justify-between">
-                <span className="text-[#2D6A4F] font-bold text-lg">
-                  ${service.pricePerHour}
-                </span>
-                <span className="text-xs text-gray-400">/ {t("perHour")}</span>
-              </div>
-              {form.serviceId === service.id && (
-                <div className="mt-2 flex items-center text-[#2D6A4F] text-sm font-medium">
-                  <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  {t("selected")}
+
+                {/* Service Info */}
+                <div className="p-5">
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className={`${meta.bgColor} p-2.5 rounded-xl shrink-0`}>
+                      <Icon className={`h-5 w-5 ${meta.color}`} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg text-gray-900">
+                        {getServiceName(service)}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-gray-600 mb-4 leading-relaxed line-clamp-2">
+                    {getServiceDescription(service)}
+                  </p>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                    <div>
+                      {meta === SERVICE_META.relaxation ? (
+                        <span className="text-base font-bold text-green-600">
+                          {t("freeWithConsumption")}
+                        </span>
+                      ) : meta === SERVICE_META.events ? (
+                        <span className="text-base font-bold text-amber-700">
+                          {t("priceNegotiable")}
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-xl font-bold text-[#2D6A4F]">
+                            ${service.pricePerHour}
+                          </span>
+                          <span className="text-xs text-gray-400 ml-1">/ {t("perHour")}</span>
+                        </>
+                      )}
+                    </div>
+                    {isSelected && (
+                      <span className="text-sm font-semibold text-[#2D6A4F] bg-[#2D6A4F]/10 px-3 py-1 rounded-full">
+                        {t("selected")}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              )}
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
     );
@@ -310,7 +421,6 @@ export default function BookingPage() {
           {t("chooseDateTime")}
         </h2>
         <div className="space-y-6 max-w-md">
-          {/* Date */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               {t("date")}
@@ -324,7 +434,6 @@ export default function BookingPage() {
             />
           </div>
 
-          {/* Time Slot */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               {t("startTime")}
@@ -347,7 +456,6 @@ export default function BookingPage() {
             </div>
           </div>
 
-          {/* Duration */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               {t("duration")}
@@ -367,7 +475,6 @@ export default function BookingPage() {
             </select>
           </div>
 
-          {/* Price preview */}
           {selectedService && (
             <div className="bg-[#D4A373]/10 p-4 rounded-lg">
               <div className="flex justify-between text-sm text-gray-600">
@@ -440,10 +547,71 @@ export default function BookingPage() {
     return (
       <div>
         <h2 className="text-2xl font-bold text-[#2D6A4F] mb-6">
+          {t("choosePayment")}
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg">
+          {PAYMENT_METHODS.map((method) => {
+            const Icon = method.icon;
+            const isSelected = form.paymentMethod === method.id;
+
+            return (
+              <button
+                key={method.id}
+                type="button"
+                onClick={() => updateForm({ paymentMethod: method.id })}
+                className={`text-left p-4 rounded-xl border-2 transition-all ${
+                  isSelected
+                    ? "border-[#2D6A4F] shadow-md ring-2 ring-[#2D6A4F]/20"
+                    : "border-gray-200 hover:border-[#D4A373]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`${method.bgColor} p-2.5 rounded-xl shrink-0`}>
+                    <Icon className={`h-5 w-5 ${method.color}`} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900">
+                      {t(`method${method.id.charAt(0).toUpperCase() + method.id.slice(1)}` as Parameters<typeof t>[0])}
+                    </h3>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {t(`method${method.id.charAt(0).toUpperCase() + method.id.slice(1)}Desc` as Parameters<typeof t>[0])}
+                    </p>
+                  </div>
+                </div>
+                {isSelected && (
+                  <div className="mt-3 text-xs font-semibold text-[#2D6A4F] bg-[#2D6A4F]/10 px-3 py-1 rounded-full inline-block">
+                    {t("selected")}
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {form.paymentMethod === "cash" && (
+          <div className="mt-6 max-w-lg bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg text-sm">
+            {t("cashNotice")}
+          </div>
+        )}
+
+        {form.paymentMethod !== "cash" && (
+          <div className="mt-6 max-w-lg bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-lg text-sm">
+            {t("redirectNotice")}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function renderStep5() {
+    const paymentMethodKey = `method${form.paymentMethod.charAt(0).toUpperCase() + form.paymentMethod.slice(1)}` as Parameters<typeof t>[0];
+
+    return (
+      <div>
+        <h2 className="text-2xl font-bold text-[#2D6A4F] mb-6">
           {t("reviewBooking")}
         </h2>
         <div className="bg-white border-2 border-gray-100 rounded-xl p-6 max-w-md space-y-4">
-          {/* Service */}
           <div className="flex justify-between items-start pb-3 border-b border-gray-100">
             <span className="text-sm text-gray-500">{t("service")}</span>
             <span className="font-semibold text-gray-900 text-right">
@@ -451,7 +619,6 @@ export default function BookingPage() {
             </span>
           </div>
 
-          {/* Date */}
           <div className="flex justify-between items-start pb-3 border-b border-gray-100">
             <span className="text-sm text-gray-500">{t("date")}</span>
             <span className="font-semibold text-gray-900">
@@ -464,7 +631,6 @@ export default function BookingPage() {
             </span>
           </div>
 
-          {/* Time */}
           <div className="flex justify-between items-start pb-3 border-b border-gray-100">
             <span className="text-sm text-gray-500">{t("startTime")}</span>
             <span className="font-semibold text-gray-900">
@@ -472,7 +638,6 @@ export default function BookingPage() {
             </span>
           </div>
 
-          {/* Duration */}
           <div className="flex justify-between items-start pb-3 border-b border-gray-100">
             <span className="text-sm text-gray-500">{t("duration")}</span>
             <span className="font-semibold text-gray-900">
@@ -480,7 +645,6 @@ export default function BookingPage() {
             </span>
           </div>
 
-          {/* Customer */}
           <div className="flex justify-between items-start pb-3 border-b border-gray-100">
             <span className="text-sm text-gray-500">{t("name")}</span>
             <span className="font-semibold text-gray-900">
@@ -502,7 +666,13 @@ export default function BookingPage() {
             </div>
           )}
 
-          {/* Total */}
+          <div className="flex justify-between items-start pb-3 border-b border-gray-100">
+            <span className="text-sm text-gray-500">{t("paymentMethod")}</span>
+            <span className="font-semibold text-gray-900">
+              {t(paymentMethodKey)}
+            </span>
+          </div>
+
           <div className="flex justify-between items-center pt-2">
             <span className="text-lg font-bold text-gray-900">
               {t("total")}
@@ -547,10 +717,15 @@ export default function BookingPage() {
             <p className="text-sm text-gray-500 mt-3">
               {t("total")}: <span className="font-bold text-gray-900">${bookingResult.booking.totalPrice}</span>
             </p>
+            {form.paymentMethod === "cash" && (
+              <p className="text-sm text-emerald-700 mt-2 font-medium">
+                {t("paymentPending")}
+              </p>
+            )}
           </div>
         )}
 
-        {paymentUrl && (
+        {paymentUrl && form.paymentMethod !== "cash" && (
           <a
             href={paymentUrl}
             className="inline-block bg-[#2D6A4F] text-white font-bold py-3 px-8 rounded-lg hover:bg-[#245A40] transition-colors mb-4"
@@ -572,6 +747,7 @@ export default function BookingPage() {
                 customerName: "",
                 customerPhone: "",
                 customerEmail: "",
+                paymentMethod: "card",
               });
               setBookingResult(null);
               setPaymentUrl(null);
@@ -593,7 +769,7 @@ export default function BookingPage() {
         </h1>
         <p className="text-center text-gray-600 mb-10">{t("subtitle")}</p>
 
-        {step <= 4 && renderProgressIndicator()}
+        {step <= 5 && renderProgressIndicator()}
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 max-w-md mx-auto">
@@ -606,11 +782,11 @@ export default function BookingPage() {
           {step === 2 && renderStep2()}
           {step === 3 && renderStep3()}
           {step === 4 && renderStep4()}
-          {step === 5 && renderConfirmation()}
+          {step === 5 && renderStep5()}
+          {step === 6 && renderConfirmation()}
         </div>
 
-        {/* Navigation Buttons */}
-        {step <= 4 && (
+        {step <= 5 && (
           <div className="flex justify-between items-center mt-10 max-w-md">
             {step > 1 ? (
               <button
@@ -624,7 +800,7 @@ export default function BookingPage() {
               <div />
             )}
 
-            {step < 4 ? (
+            {step < 5 ? (
               <button
                 type="button"
                 onClick={nextStep}
@@ -644,7 +820,11 @@ export default function BookingPage() {
                 disabled={submitting}
                 className="btn-primary px-8 py-3 bg-[#D4A373] text-white font-bold rounded-lg hover:bg-[#C49363] transition-colors disabled:opacity-50"
               >
-                {submitting ? t("processing") : t("payNow")}
+                {submitting
+                  ? t("processing")
+                  : form.paymentMethod === "cash"
+                  ? t("confirmBooking")
+                  : t("confirmAndPay")}
               </button>
             )}
           </div>

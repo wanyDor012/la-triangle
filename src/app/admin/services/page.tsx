@@ -99,7 +99,6 @@ export default function ServicesPage() {
   const categoryLabel = (cat: string) => {
     const labels: Record<string, string> = {
       leisure: "Loisirs",
-      sport: "Sport",
       event: "Evenement",
       relaxation: "Detente",
     };

@@ -8,8 +8,8 @@
     "contact": "Contact"
   },
   "home": {
-    "hero_title": "Your outdoor space for relaxation, leisure and fitness",
-    "hero_subtitle": "Discover La Triangle, a peaceful haven in the heart of Goma with green spaces, play areas, fitness coaching and more.",
+    "hero_title": "Your outdoor space for relaxation and leisure",
+    "hero_subtitle": "Discover La Triangle, a peaceful haven in the heart of Goma with green spaces, play areas, photo spots and more.",
     "book_now": "Book now",
     "our_services": "Our Services",
     "services_subtitle": "Discover everything La Triangle has to offer",
@@ -19,22 +19,25 @@
     "t1_name": "Marie K.",
     "t1_text": "A beautiful place for kids! My children love the play area and the green space is perfect for relaxing.",
     "t2_name": "Patrick M.",
-    "t2_text": "The fitness coaching sessions are excellent. The coach is professional and the outdoor environment makes exercising enjoyable.",
+    "t2_text": "A wonderful place to relax and enjoy nature. The photo space is perfect for special moments. Highly recommended!",
     "t3_name": "Amina S.",
     "t3_text": "We did our wedding photo shoot here. The natural setting is absolutely beautiful. Highly recommended!"
   },
   "services": {
     "title": "Our Services",
-    "subtitle": "Everything you need for leisure, relaxation and fitness",
+    "subtitle": "Everything you need for leisure and relaxation",
     "per_hour": "/hour",
+    "per_hour_per_kid": "/hour per kid",
+    "free_note": "Free with purchase",
+    "on_quote": "On quote",
     "book": "Book",
     "menu_title": "Snacks & Drinks",
     "menu_subtitle": "Refresh yourself with our selection of drinks and snacks",
+    "beer_title": "Beers",
     "categories": {
       "kids": "Kids",
       "photo": "Photo Space",
-      "relaxation": "Relaxation",
-      "fitness": "Sports & Fitness"
+      "relaxation": "Relaxation"
     }
   },
   "gallery": {
@@ -43,8 +46,8 @@
     "all": "All",
     "events": "Events",
     "kids": "Kids",
-    "fitness": "Sports & Fitness",
     "nature": "Nature & Relaxation",
+    "photo": "Photo Space",
     "no_images": "No images in this category"
   },
   "booking": {
@@ -97,20 +100,42 @@
     "newBooking": "New booking",
     "confirmation_title": "Booking confirmed!",
     "confirmation_text": "Your booking has been registered. You will receive a confirmation by email/SMS.",
-    "booking_ref": "Reference"
+    "booking_ref": "Reference",
+    "freeWithConsumption": "Free with any consumption",
+    "priceNegotiable": "Price depends on the event — contact admin",
+    "stepPayment": "Payment",
+    "choosePayment": "Choose payment method",
+    "paymentMethod": "Payment method",
+    "methodCard": "Card Payment",
+    "methodCardDesc": "Pay securely with Visa, Mastercard or other cards",
+    "methodMpesa": "M-Pesa",
+    "methodMpesaDesc": "Pay with Vodacom M-Pesa mobile money",
+    "methodAirtel": "Airtel Money",
+    "methodAirtelDesc": "Pay with Airtel Money mobile money",
+    "methodOrange": "Orange Money",
+    "methodOrangeDesc": "Pay with Orange Money mobile money",
+    "methodCash": "Pay on Arrival",
+    "methodCashDesc": "Pay in cash when you arrive at La Triangle",
+    "mobileMoney": "Mobile Money",
+    "mobileMoneyNumber": "Mobile money number",
+    "mobileMoneyPlaceholder": "+243 ...",
+    "confirmBooking": "Confirm Booking",
+    "confirmAndPay": "Confirm & Pay",
+    "cashNotice": "Your booking will be held for you. Please arrive on time and pay at the reception.",
+    "redirectNotice": "You will be redirected to complete your payment.",
+    "paymentPending": "Payment pending — pay on arrival"
   },
   "about": {
     "title": "About La Triangle",
     "subtitle": "Your leisure and relaxation destination in Goma",
     "story_title": "Our story",
-    "story_text": "La Triangle was born from the vision of creating a unique space in Goma where families, friends and athletes can come together in a natural, green setting. Our green space offers a beautiful escape in the heart of the city, a place where nature meets well-being.",
+    "story_text": "La Triangle was born from the vision of creating a unique space in Goma where families and friends can come together in a natural, green setting. Our green space offers a beautiful escape in the heart of the city, a place where nature meets well-being.",
     "mission_title": "Our mission",
-    "mission_text": "To offer the people of Goma and visitors a quality space for relaxation, leisure, sports and events, in a healthy, safe and welcoming environment.",
+    "mission_text": "To offer the people of Goma and visitors a quality space for relaxation, leisure and events, in a healthy, safe and welcoming environment.",
     "unique_title": "What makes us unique",
     "unique_items": {
       "green": "A vast green space in the heart of Goma",
       "safe": "A secure environment for the whole family",
-      "coach": "A professional fitness coach",
       "events": "Decorated photo spaces for your events",
       "snacks": "Refreshing snacks and drinks"
     },
@@ -118,7 +143,14 @@
     "hours_weekday": "Monday - Friday: 8:00 AM - 8:00 PM",
     "hours_weekend": "Saturday - Sunday: 7:00 AM - 9:00 PM",
     "location_title": "Location",
-    "location_text": "Goma, Democratic Republic of Congo"
+    "location_text": "Goma, Democratic Republic of Congo",
+    "services_title": "Our Spaces",
+    "relaxation_title": "Relaxation Area",
+    "relaxation_desc": "A green and peaceful setting to relax outdoors. Our relaxation area is completely free as long as you order any drink or snack from our menu.",
+    "relaxation_price": "Free with any consumption",
+    "events_title": "Event Space Rental",
+    "events_desc": "Rent our beautiful outdoor space for your private events: parties, meetings, weddings, celebrations and more. Perfect for creating unforgettable moments.",
+    "events_price": "Price depends on the event — contact admin"
   },
   "contact": {
     "title": "Contact us",
@@ -138,7 +170,7 @@
     "follow_us": "Follow us"
   },
   "footer": {
-    "description": "Your outdoor space for relaxation, leisure and fitness in Goma.",
+    "description": "Your outdoor space for relaxation and leisure in Goma.",
     "quick_links": "Quick links",
     "contact_us": "Contact us",
     "follow_us": "Follow us",
